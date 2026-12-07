@@ -124,12 +124,39 @@ input::placeholder,textarea::placeholder{color:#8a8478}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips button{padding:7px 12px;border:1px solid var(--rule2);border-radius:99px;font-size:14px;min-height:38px;color:var(--ivory2)}
 
+.prod{grid-template-columns:64px 1fr auto!important}
+.prod img{width:64px!important;height:64px!important}
+.prod.in{background:rgba(201,164,92,.06)}
+.st{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.prod .p b{font:500 18px var(--serif);color:var(--gold2)}
+.prod .p span{font-size:12px;color:var(--ivory3);margin-left:6px}
+.addp{min-height:40px;padding:0 14px;border:1px solid var(--gold);border-radius:99px;color:var(--gold2);font-weight:600;font-size:14px;transition:transform .12s ease-out,background .15s}
+.addp:active{transform:scale(.95)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--gold);border-radius:99px;overflow:hidden;background:rgba(201,164,92,.12)}
+.step button{width:38px;height:38px;font-size:18px;color:var(--gold2);text-align:center}
+.step b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.seg button i{font-style:normal;opacity:.65;font-size:12px;margin-left:2px}
+.frow{align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.maxp{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ivory2)}
+.maxp input{width:72px;min-height:40px;padding:8px 10px}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:14px;color:var(--ivory3)}
+.links a{color:var(--gold2);text-underline-offset:3px}
+.wrapr{flex-wrap:wrap}
+.quick{margin-top:22px;padding:14px;background:var(--bg2);border-radius:var(--r)}
+select{background:var(--bg3);border:1px solid var(--rule2);border-radius:var(--r);padding:0 10px;min-height:48px;font-size:15px;color:var(--ivory)}
+select.mv{min-height:30px;padding:0 6px;font-size:12px;color:var(--ivory3);background:transparent}
+.li .sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.li .note{min-height:32px;padding:4px 8px;font-size:13px;margin-top:6px;background:transparent;border-color:transparent;border-bottom:1px dashed var(--rule2);border-radius:0}
+.li .note:focus{border-color:var(--gold)}
+.li .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cnt{font-size:11px;letter-spacing:.04em;color:var(--ivory3);margin-left:6px;text-transform:none}
+
 /* Lista */
 .grp{margin-top:22px}
 .gh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:6px}
 .gh span{font-size:13px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule2);min-height:58px}
-.li input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.li input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none}
 .li .n{flex:1;overflow-wrap:anywhere;font-size:15px}
 .li .n a{text-decoration-color:var(--rule);text-underline-offset:3px}
 .li .n small{display:block;font-size:12px;color:var(--ivory3)}
@@ -209,16 +236,16 @@ nav.tabs a .n:empty{display:none}
   <!-- COMPRA -->
   <main class="view" id="v-compra">
     <div class="sec" style="border:0">
-      <h2>Comida</h2>
-      <div class="seg" id="mealSeg"></div>
-      <div class="lbl">Súper</div>
-      <div class="seg" id="storeSeg"></div>
-      <form class="row" id="searchForm" style="margin-top:12px">
-        <input type="search" id="q" class="grow" placeholder="Gambas, cava, uvas…" enterkeyhint="search" autocomplete="off">
-        <button class="btn ink" type="submit">Buscar</button>
+      <form class="row" id="searchForm">
+        <input type="search" id="q" class="grow" placeholder="Hummus, gambas, cava…" enterkeyhint="search" autocomplete="off">
+        <button class="btn" type="submit">Buscar</button>
       </form>
-      <div id="results"></div>
+      <div class="lbl">Para</div>
+      <div class="seg" id="mealSeg"></div>
       <div id="sugg"></div>
+      <div id="filters"></div>
+      <div id="results"></div>
+      <div id="manual"></div>
     </div>
   </main>
 
@@ -259,22 +286,25 @@ nav.tabs a .n:empty{display:none}
 const URL_ = 'https://hcdlawekrifhaugwbvta.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZGxhd2VrcmlmaGF1Z3didnRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExNDgzNzAsImV4cCI6MjA4NjcyNDM3MH0.ntID2p6f-LitDHJeFSSnHzNqy-ZTo3NF-JvPDMaLGl8';
 const H = {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'};
-const MEALS = [['cena31','Cena 31'],['comida1','Comida 1'],['cena1','Cena 1'],['otros','Otros']];
+const MEALS = [['otros','General'],['cena31','Cena 31'],['comida1','Comida 1'],['cena1','Cena 1']];
 const MEAL_NAME = Object.fromEntries(MEALS);
 const FOOD = ['cena31','comida1','cena1'];
 const STORES = {
-  consum:   {n:'Consum'},
+  consum:   {n:'Consum',    u:q=>`https://tienda.consum.es/es/s/${q}`},
   mercadona:{n:'Mercadona', u:q=>`https://tienda.mercadona.es/search-results?query=${q}`},
-  aldi:     {n:'Aldi',      u:q=>`https://www.aldi.es/busqueda.html?query=${q}`},
   alcampo:  {n:'Alcampo',   u:q=>`https://www.compraonline.alcampo.es/search?q=${q}`},
-  web:      {n:'Web',       u:q=>`https://www.google.com/search?q=${q}+precio+supermercado`},
+  aldi:     {n:'Aldi',      u:q=>`https://www.aldi.es/busqueda.html?query=${q}`},
+  lidl:     {n:'Lidl',      u:q=>`https://www.lidl.es/q/search?q=${q}`},
+  otros:    {n:'Otros'},
 };
+const STORE_ORDER = ['consum','mercadona','alcampo','aldi','lidl','otros'];
+const storeName = k => (STORES[k] || {}).n || k;
 // Algunos navegadores internos bloquean localStorage: usamos memoria si falla
 const LS = (() => { try { localStorage.setItem('__t', 1); localStorage.removeItem('__t'); return localStorage; } catch { return {}; } })();
 const rid = () => (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
 const DEVICE = LS.nvDevice || (LS.nvDevice = rid());
 let S = null, openForm = null, busy = false;
-let meal = LS.nvMeal || 'cena31', store = LS.nvStore || 'consum';
+let meal = LS.nvMeal || 'otros', R = [], lastQ = '', lastErr = {}, fStore = 'all', maxPrice = '', sortBy = 'price', manualStore = LS.nvStore || 'consum', listBy = LS.nvListBy || 'store';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,7 +352,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 const sortedItems = b => S.items.filter(i => i.block === b.id).sort((a, c) => c.score - a.score || (c.ups - a.ups));
 function render() {
   if (!S) return;
-  renderPlan(); renderCompra(); renderList(); renderSummary();
+  renderPlan(); renderCompra(); renderList(); renderSummary(); if (lastQ) renderResults();
   const n = S.shopping.filter(s => !s.done).length; $('#nList').textContent = n ? n : '';
 }
 
@@ -385,35 +415,64 @@ function closeHTML(b, top) {
 
 function renderCompra() {
   $('#mealSeg').innerHTML = MEALS.map(([k, n]) => `<button class="${k === meal ? 'on' : ''}" data-meal="${k}">${n}</button>`).join('');
-  $('#storeSeg').innerHTML = Object.entries(STORES).map(([k, s]) => `<button class="${k === store ? 'on' : ''}" data-store="${k}">${s.n}</button>`).join('');
-  // Ingredientes del menú decidido o que va ganando en esa comida
   let html = '';
   const b = S.blocks.find(x => x.id === meal);
   if (b) {
     const items = sortedItems(b);
     const pick = (b.closed && items.find(i => i.title === b.decision)) || items[0];
     if (pick && pick.ingredients) {
-      const ings = pick.ingredients.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+      const ings = pick.ingredients.split(/\n|,/).map(x => x.trim()).filter(Boolean);
       html = `<div class="lbl">${esc(pick.title)}</div><div class="chips">${ings.map(n => `<button data-find="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
     }
   }
   $('#sugg').innerHTML = html;
 }
 
+const placeKey = s => (s.store === 'otros' || !STORES[s.store]) ? 'otros:' + (s.place || '') : s.store;
+const placeLabel = k => k.startsWith('otros:') ? (k.slice(6) || 'Otros') : storeName(k);
+function placeOptions(sel) {
+  const places = [...new Set(S.shopping.filter(s => s.store === 'otros' && s.place).map(s => s.place))];
+  return STORE_ORDER.filter(k => k !== 'otros').map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${storeName(k)}</option>`).join('')
+    + places.map(pl => `<option value="otros:${esc(pl)}" ${sel === 'otros:' + pl ? 'selected' : ''}>${esc(pl)}</option>`).join('')
+    + `<option value="otros:" ${sel === 'otros:' ? 'selected' : ''}>Otros</option><option value="__new">Otro sitio…</option>`;
+}
+const mealOptions = sel => MEALS.map(([k, n]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${n}</option>`).join('');
+const stepper = s => `<div class="step" role="group" aria-label="Cantidad"><button data-step="${s.id}" data-d="-1" aria-label="Uno menos">${s.n > 1 ? '−' : '×'}</button><b>${s.n}</b><button data-step="${s.id}" data-d="1" aria-label="Uno más">+</button></div>`;
+
 function renderList() {
   const L = S.shopping;
-  if (!L.length) { $('#list').innerHTML = '<p class="empty" style="margin-top:18px">Lista vacía.</p>'; return; }
+  const add = `<form class="row wrapr quick" data-quick>
+      <input type="text" name="name" class="grow" maxlength="120" placeholder="Añadir a mano: sal, carbón, hielo…" aria-label="Producto">
+      <input inputmode="decimal" name="price" placeholder="€" style="width:70px" aria-label="Precio">
+      <select name="where" aria-label="Dónde">${placeOptions(manualStore)}</select>
+      <button class="btn" type="submit">Añadir</button></form>`;
+  const toggle = `<div class="seg" style="margin-top:18px"><button class="${listBy === 'store' ? 'on' : ''}" data-listby="store">Por súper</button><button class="${listBy === 'meal' ? 'on' : ''}" data-listby="meal">Por comida</button></div>`;
+  if (!L.length) { $('#list').innerHTML = add + '<p class="empty" style="margin-top:18px">La lista está vacía. Busca en Compra y pulsa Añadir.</p>'; return; }
+  let keys, keyOf, label;
+  if (listBy === 'meal') { keyOf = s => s.meal || 'otros'; keys = MEALS.map(m => m[0]).filter(k => L.some(s => keyOf(s) === k)); label = k => MEAL_NAME[k]; }
+  else {
+    keyOf = placeKey; label = placeLabel;
+    keys = [...new Set(L.map(placeKey))].sort((a, b) => {
+      const ia = STORE_ORDER.indexOf(a.startsWith('otros:') ? 'otros' : a), ib = STORE_ORDER.indexOf(b.startsWith('otros:') ? 'otros' : b);
+      return ia - ib || a.localeCompare(b);
+    });
+  }
   let total = 0;
-  const groups = MEALS.map(([k, n]) => {
-    const g = L.filter(s => (s.meal || 'otros') === k); if (!g.length) return '';
-    const sub = g.reduce((a, s) => a + (Number(s.price) || 0), 0); total += sub;
-    return `<div class="grp"><div class="gh"><h2>${n}</h2><span>${sub ? eur(sub) : ''}</span></div>${g.map(s => `<div class="li ${s.done ? 'done' : ''}">
+  const groups = keys.map(k => {
+    const g = L.filter(s => keyOf(s) === k);
+    const sub = g.reduce((a, s) => a + (Number(s.price) || 0) * s.n, 0); total += sub;
+    return `<div class="grp"><div class="gh"><h2>${esc(label(k))} <span class="cnt">${g.filter(s => !s.done).length} de ${g.length}</span></h2><span>${sub ? eur(sub) : ''}</span></div>${g.map(s => `<div class="li ${s.done ? 'done' : ''}">
       <input type="checkbox" data-toggle="${s.id}" ${s.done ? 'checked' : ''} aria-label="Comprado">
-      <div class="n">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.product || s.name)}</a>` : esc(s.name)}<small>${[s.store ? STORES[s.store]?.n || s.store : '', s.qty].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <span class="pr">${eur(s.price)}</span>
-      <button class="x" data-delshop="${s.id}" aria-label="Quitar">×</button></div>`).join('')}</div>`;
+      <div class="n">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.product || s.name)}</a>` : esc(s.name)}
+        <div class="sub">
+          <select class="mv" data-meal-of="${s.id}" aria-label="Para">${mealOptions(s.meal || 'otros')}</select>
+          <select class="mv" data-move="${s.id}" aria-label="Dónde">${placeOptions(placeKey(s))}</select>
+        </div>
+        <input type="text" class="note" data-note="${s.id}" value="${esc(s.qty || '')}" maxlength="40" placeholder="Nota: 2 kg, 2 cajas…" aria-label="Nota">
+      </div>
+      <div class="rt"><span class="pr">${s.price ? eur(s.price * s.n) : ''}</span>${stepper(s)}</div></div>`).join('')}</div>`;
   }).join('');
-  $('#list').innerHTML = groups + (total ? `<div class="tot"><span>Total · ${eur(total / 9)}/persona</span><b>${eur(total)}</b></div>` : '');
+  $('#list').innerHTML = toggle + groups + (total ? `<div class="tot"><span>Total · ${eur(total / 9)}/persona</span><b>${eur(total)}</b></div>` : '') + add;
 }
 
 function renderSummary() {
@@ -429,33 +488,75 @@ function renderSummary() {
   const admin = !!LS.nvPin;
   $('#notes').innerHTML = S.mailbox.length ? S.mailbox.map(m => `<div class="note">${esc(m.body)}<time>${new Date(m.at).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</time>${admin ? `<button class="lnk red" data-delmail="${m.id}">Eliminar</button>` : ''}</div>`).join('') : '';
   $('#modBox').innerHTML = admin
-    ? `<button class="lnk" data-logout>Salir del modo moderador</button>`
+    ? `<button class="lnk" data-sync>Actualizar catálogo de Mercadona</button><br><button class="lnk" data-logout>Salir del modo moderador</button>`
     : `<form class="row" id="pinForm"><input inputmode="numeric" maxlength="8" id="pin" class="grow" placeholder="PIN" autocomplete="off"><button class="btn ink" type="submit">Entrar</button></form>`;
 }
 
-/* Búsqueda */
+/* Búsqueda en varios súper a la vez */
 async function search(q) {
   q = q.trim(); if (!q) return;
-  $('#q').value = q;
-  const enc = encodeURIComponent(q);
-  const manual = `<form class="row" data-manual style="margin-top:4px">
-      <input type="text" name="name" class="grow" value="${esc(q)}" maxlength="120" aria-label="Producto">
-      <input inputmode="decimal" name="price" placeholder="€" style="width:76px" aria-label="Precio">
-      <button class="btn ink" type="submit">Añadir</button></form>`;
-  if (store !== 'consum') {
-    $('#results').innerHTML = `<div class="ext"><a class="btn" href="${STORES[store].u(enc)}" target="_blank" rel="noopener">Ver «${esc(q)}» en ${STORES[store].n} ↗</a>
-${manual}</div>`;
-    return;
+  $('#q').value = q; lastQ = q; fStore = 'all'; R = []; lastErr = {};
+  $('#filters').innerHTML = ''; $('#manual').innerHTML = '';
+  $('#results').innerHTML = '<p class="load">Buscando en Consum, Mercadona y Alcampo…</p>';
+  try { const r = await fetch(`${URL_}/functions/v1/nv-buscar?q=${encodeURIComponent(q)}`, {headers: H}); if (r.ok) { const d = await r.json(); R = d.results || []; lastErr = d.errors || {}; } else lastErr = {todos: 1}; }
+  catch { lastErr = {todos: 1}; }
+  renderResults();
+}
+
+function renderResults() {
+  if (!lastQ || !S) return;
+  const enc = encodeURIComponent(lastQ);
+  const count = k => R.filter(p => p.store === k).length;
+  const live = ['consum','mercadona','alcampo'];
+  const fFocus = document.activeElement && document.activeElement.id === 'maxp';
+  $('#filters').innerHTML = `<div class="seg" style="margin-top:18px">
+      <button class="${fStore === 'all' ? 'on' : ''}" data-fs="all">Todos <i>${R.length}</i></button>
+      ${live.map(k => `<button class="${fStore === k ? 'on' : ''}" data-fs="${k}">${storeName(k)} <i>${count(k)}</i></button>`).join('')}
+    </div>
+    <div class="row frow">
+      <label class="maxp">Hasta <input inputmode="decimal" id="maxp" value="${esc(maxPrice)}" placeholder="—" aria-label="Precio máximo"> €</label>
+      <div class="seg" style="margin:0"><button class="${sortBy === 'price' ? 'on' : ''}" data-sort="price">Más barato</button><button class="${sortBy === 'unit' ? 'on' : ''}" data-sort="unit">€/kg</button></div>
+    </div>`;
+  if (fFocus) { const i = $('#maxp'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  const mp = parseFloat(String(maxPrice).replace(',', '.'));
+  const list = R.filter(p => (fStore === 'all' || p.store === fStore) && (isNaN(mp) || p.price <= mp))
+    .sort((a, b) => sortBy === 'unit' ? ((a.unit ?? 1e9) - (b.unit ?? 1e9)) : (a.price - b.price));
+  const byUrl = Object.fromEntries(S.shopping.filter(s => s.url).map(s => [s.url, s]));
+  const errs = Object.keys(lastErr).length ? `<p class="empty">${lastErr.todos ? 'No se pudo buscar. Prueba otra vez.' : 'No ha respondido: ' + Object.keys(lastErr).map(storeName).join(', ') + '.'}</p>` : '';
+  $('#results').innerHTML = errs + `<div class="res">${list.length ? list.slice(0, 60).map(p => {
+      const s = p.url && byUrl[p.url];
+      return `<div class="prod ${s ? 'in' : ''}">
+      <img src="${esc(p.img || '')}" alt="" width="64" height="64" loading="lazy">
+      <div class="pi"><div class="st">${storeName(p.store)}</div><div class="n">${esc(p.name)}</div>
+        <div class="p"><b>${eur(p.price)}</b>${p.unit ? ` <span>${eur(p.unit)}/${esc(p.unitType || '')}</span>` : ''}</div></div>
+      ${s ? stepper(s) : `<button class="addp" data-add='${esc(JSON.stringify({store: p.store, name: p.name, price: p.price, url: p.url}))}'>Añadir</button>`}</div>`;
+    }).join('') : (R.length ? '<p class="empty">Nada con estos filtros.</p>' : '<p class="empty">Sin resultados.</p>')}</div>`;
+  $('#manual').innerHTML = `<div class="ext">
+      <div class="links">También en ${['aldi','lidl'].map(k => `<a href="${STORES[k].u(enc)}" target="_blank" rel="noopener">${storeName(k)} ↗</a>`).join('')}<a href="https://www.google.com/search?q=${enc}+precio" target="_blank" rel="noopener">Web ↗</a></div>
+      <form class="row wrapr" data-quick>
+        <input type="text" name="name" class="grow" value="${esc(lastQ)}" maxlength="120" aria-label="Producto">
+        <input inputmode="decimal" name="price" placeholder="€" style="width:70px" aria-label="Precio">
+        <select name="where" aria-label="Dónde">${placeOptions(manualStore)}</select>
+        <button class="btn ink" type="submit">Añadir</button>
+      </form></div>`;
+}
+
+async function syncCatalog() {
+  toast('Actualizando catálogo de Mercadona…');
+  let saved = 0, failed = 0;
+  for (let f = 0; f < 160; f += 15) {
+    try { const r = await fetch(`${URL_}/functions/v1/nv-buscar?sync=mercadona&pin=${encodeURIComponent(LS.nvPin)}&from=${f}&n=15`, {headers: H}); const j = await r.json(); saved += j.saved || 0; failed += j.failed || 0; if (j.done === 0) break; }
+    catch { failed += 15; }
+    await new Promise(r => setTimeout(r, 1500));
   }
-  $('#results').innerHTML = '<p class="load">Buscando en Consum…</p>';
-  let res = [];
-  try { const r = await fetch(`${URL_}/functions/v1/nv-consum?q=${enc}`, {headers: H}); res = r.ok ? await r.json() : []; } catch {}
-  $('#results').innerHTML = `<div class="res">${Array.isArray(res) && res.length ? res.map(p => `<div class="prod">
-      <img src="${esc(p.img)}" alt="" width="52" height="52" loading="lazy">
-      <div><div class="n">${esc(p.desc || p.name)}</div><div class="p">${eur(p.price)}${p.unit ? ` · ${eur(p.unit)}/${esc((p.unitType || '').replace('1 ', ''))}` : ''}</div></div>
-      <button class="plus" data-add='${esc(JSON.stringify({name: p.name, desc: p.desc, price: p.price, url: p.url}))}' aria-label="Añadir a la lista">+</button></div>`).join('')
-    : '<p class="empty">Sin resultados en Consum.</p>'}</div>
-    <div class="ext">${manual}</div>`;
+  toast(`Mercadona: ${saved} productos${failed ? ` · ${failed} categorías sin respuesta` : ''}`);
+}
+
+async function setItem(id, patch) {
+  busy = true;
+  try { await rpc('nv_shop_set', {p_id: id, p_n: patch.n ?? null, p_qty: patch.qty ?? null, p_meal: patch.meal ?? null}); }
+  catch (err) { toast('Error: ' + err.message); }
+  busy = false; load();
 }
 
 /* Pestañas */
@@ -496,21 +597,30 @@ document.addEventListener('click', async e => {
   }
 
   else if (d.meal) { meal = LS.nvMeal = d.meal; renderCompra(); }
-  else if (d.store) { store = LS.nvStore = d.store; renderCompra(); if ($('#q').value.trim()) search($('#q').value); }
+  else if (d.fs) { fStore = d.fs; renderResults(); }
+  else if (d.sort) { sortBy = d.sort; renderResults(); }
+  else if (d.listby) { listBy = LS.nvListBy = d.listby; renderList(); }
   else if (d.find) { search(d.find); $('#q').scrollIntoView({block: 'center'}); }
+  else if (d.sync !== undefined) { syncCatalog(); }
 
   else if (d.add) {
     const p = JSON.parse(d.add);
-    t.disabled = true; t.textContent = '✓'; t.classList.add('ok');
-    await rpc('nv_shop_add', {p_name: p.name, p_qty: p.desc || '', p_price: p.price, p_product: p.name, p_url: p.url, p_meal: meal, p_store: 'consum'});
-    toast(`Añadido a ${MEAL_NAME[meal]} · ${eur(p.price)}`); load();
+    // Optimista: aparece ya el contador
+    const tmp = {id: 'tmp', name: p.name, product: p.name, price: p.price, url: p.url, n: 1, meal, store: p.store, done: false};
+    S.shopping.push(tmp); busy = true; renderResults(); renderList();
+    try { await rpc('nv_shop_add', {p_name: p.name, p_qty: '', p_price: p.price, p_product: p.name, p_url: p.url, p_meal: meal, p_store: p.store, p_place: null, p_n: 1}); toast(`Añadido · ${storeName(p.store)} · ${MEAL_NAME[meal]}`); }
+    catch (err) { toast('Error: ' + err.message); }
+    busy = false; load();
   }
 
-  else if (d.delshop) {
-    const s = S.shopping.find(x => x.id === d.delshop);
-    S.shopping = S.shopping.filter(x => x.id !== s.id); renderList();
-    await rpc('nv_shop_del', {p_id: s.id});
-    toast('Quitado de la lista', async () => { await rpc('nv_shop_add', {p_name: s.name, p_qty: s.qty || '', p_price: s.price, p_product: s.product, p_url: s.url, p_meal: s.meal, p_store: s.store}); load(); });
+  else if (d.step) {
+    const s = S.shopping.find(x => x.id === d.step); if (!s || s.id === 'tmp') return;
+    const n = s.n + Number(d.d);
+    if (n <= 0) {
+      S.shopping = S.shopping.filter(x => x.id !== s.id); renderResults(); renderList();
+      await setItem(s.id, {n: 0});
+      toast('Quitado de la lista', async () => { await rpc('nv_shop_add', {p_name: s.name, p_qty: s.qty || '', p_price: s.price, p_product: s.product, p_url: s.url, p_meal: s.meal, p_store: s.store, p_place: s.place, p_n: s.n}); load(); });
+    } else { s.n = n; renderResults(); renderList(); await setItem(s.id, {n}); }
   }
 
   else if (d.delitem || d.delmail) {
@@ -524,7 +634,21 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.toggle) { const s = S.shopping.find(x => x.id === t.dataset.toggle); s.done = !s.done; renderList(); await rpc('nv_shop_toggle', {p_id: s.id}); load(); }
+  if (t.dataset.note) { await setItem(t.dataset.note, {qty: t.value}); }
+  if (t.dataset.mealOf) { await setItem(t.dataset.mealOf, {meal: t.value}); }
+  if (t.dataset.move) {
+    const w = await pickPlace(t.value); if (!w) { renderList(); return; }
+    await rpc('nv_shop_move', {p_id: t.dataset.move, p_store: w.store, p_place: w.place}); toast(`Movido a ${w.place || storeName(w.store)}`); load();
+  }
+  if (t.name === 'where' && t.value === '__new') { const w = await pickPlace('__new'); if (w) { t.add(new Option(w.place, 'otros:' + w.place, true, true), t.options.length - 1); } else t.value = 'consum'; }
 });
+document.addEventListener('input', e => { if (e.target.id === 'maxp') { maxPrice = e.target.value; clearTimeout(window.__mp); window.__mp = setTimeout(renderResults, 350); } });
+document.addEventListener('keydown', e => { if (e.target.dataset && e.target.dataset.note && e.key === 'Enter') e.target.blur(); });
+async function pickPlace(v) {
+  if (v === '__new') { const pl = (prompt('¿Dónde se compra? (p. ej. Carnicería del pueblo)') || '').trim(); return pl ? {store: 'otros', place: pl} : null; }
+  if (v.startsWith('otros:')) return {store: 'otros', place: v.slice(6)};
+  return {store: v, place: null};
+}
 
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
@@ -538,11 +662,13 @@ document.addEventListener('submit', async e => {
     } else if (f.dataset.close) {
       await rpc('nv_admin', {p_pin: LS.nvPin, p_action: 'close', p_id: f.dataset.close, p_text: f.elements.decision.value});
       toast('Punto cerrado'); await load();
-    } else if (f.dataset.manual !== undefined) {
+    } else if (f.dataset.quick !== undefined) {
       const name = f.elements.name.value.trim(); if (!name) return;
       const pr = parseFloat(String(f.elements.price.value).replace(',', '.'));
-      await rpc('nv_shop_add', {p_name: name, p_qty: '', p_price: isNaN(pr) ? null : pr, p_product: null, p_url: null, p_meal: meal, p_store: store === 'web' ? null : store});
-      toast(`Añadido a ${MEAL_NAME[meal]}`); f.elements.price.value = ''; await load();
+      const w = await pickPlace(f.elements.where.value); if (!w) return;
+      manualStore = LS.nvStore = f.elements.where.value;
+      await rpc('nv_shop_add', {p_name: name, p_qty: '', p_price: isNaN(pr) ? null : pr, p_product: null, p_url: null, p_meal: meal, p_store: w.store, p_place: w.place, p_n: 1});
+      toast(`Añadido · ${w.place || storeName(w.store)}`); f.elements.price.value = ''; if (!f.closest('#manual')) f.elements.name.value = ''; await load();
     } else if (f.id === 'mailForm') {
       await rpc('nv_mail', {p_body: $('#mailBody').value}); f.reset(); toast('Enviado. No se guarda quién lo escribe.'); await load();
     } else if (f.id === 'pinForm') {
