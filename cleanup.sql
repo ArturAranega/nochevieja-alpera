@@ -2,7 +2,8 @@
 -- Solo toca objetos nv_*; nada más del proyecto.
 drop function if exists
   public.nv_state(text),
-  public.nv_add_item(text,text,text,text,text),
+  public.nv_add_item(text,text,text,text,text,text),
+  public.nv_set_course(uuid,text),
   public.nv_vote(text,uuid,integer,text),
   public.nv_mail(text),
   public.nv_shop_add(text,text,numeric,text,text,text,text,text,integer),

@@ -52,7 +52,25 @@ h2{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.2em;color:
 .how{font-size:13px;color:var(--ivory3);margin:6px 0 10px}
 .decided{margin:4px 0 14px;padding:14px 16px;border:1px solid var(--gold);border-radius:var(--r);background:rgba(201,164,92,.08)}
 .decided small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-.decided strong{font:500 21px/1.3 var(--serif)}
+.decided strong{display:block;font:500 21px/1.3 var(--serif)}
+.decided em{display:block;margin-top:10px;font:600 10px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:var(--ivory3)}
+.lbl.course{margin-top:18px}
+.item.out{opacity:.45}
+.cseg{display:flex;gap:6px}
+.cseg label{flex:1;position:relative}
+.cseg input{position:absolute;opacity:0;pointer-events:none}
+.cseg span{display:block;min-height:40px;line-height:38px;text-align:center;border:1px solid var(--rule);border-radius:var(--r);font-size:14px;color:var(--ivory2);transition:background .15s,color .15s,border-color .15s}
+.cseg input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.cseg input:focus-visible+span{outline:2px solid var(--gold2);outline-offset:2px}
+.settype{margin-top:10px;font-size:13px;color:var(--ivory3);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+.settype .lnk{min-height:32px}
+.picks{display:flex;flex-direction:column}
+.picks label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--rule2)}
+.picks input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.picks span{flex:1}
+.picks small{color:var(--ivory3);font-size:12px}
+.picks b{color:var(--gold2);font-weight:600}
+.cg{color:var(--ivory3);font:600 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 
 /* Índice */
 .idx{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:0 var(--pad);position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--rule2)}
@@ -289,6 +307,17 @@ const H = {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'applica
 const MEALS = [['otros','General'],['cena31','Cena 31'],['comida1','Comida 1'],['cena1','Cena 1']];
 const MEAL_NAME = Object.fromEntries(MEALS);
 const FOOD = ['cena31','comida1','cena1','otros'];
+const DISHES = ['cena31','comida1','cena1'];
+const COURSES = [['entrante','Entrantes'],['principal','Principales'],['postre','Postres']];
+const COURSE_ONE = {entrante:'Entrante', principal:'Principal', postre:'Postre'};
+// Platos agrupados por tipo, cada grupo ordenado por votos
+function byCourse(items) {
+  const g = COURSES.map(([k, n]) => [n, items.filter(i => i.course === k)]);
+  g.push(['Sin tipo', items.filter(i => !COURSE_ONE[i.course])]);
+  return g.filter(([, l]) => l.length);
+}
+// Lo que entra en el menú: lo elegido al cerrar o, mientras tanto, lo que tiene más síes que noes
+const menuItems = b => { const it = sortedItems(b); return b.closed ? it.filter(i => i.chosen) : it.filter(i => i.score > 0); };
 const STORES = {
   consum:   {n:'Consum',    u:q=>`https://tienda.consum.es/es/s/${q}`},
   mercadona:{n:'Mercadona', u:q=>`https://tienda.mercadona.es/search-results?query=${q}`},
@@ -361,13 +390,15 @@ function renderPlan() {
   const admin = !!LS.nvPin;
   $('#blocks').innerHTML = S.blocks.map(b => {
     const items = sortedItems(b);
-    const list = items.length ? items.map((i, idx) => itemHTML(b, i, idx, admin)).join('') : '<p class="empty">Sin propuestas.</p>';
+    const list = !items.length ? '<p class="empty">Sin propuestas.</p>'
+      : DISHES.includes(b.id) ? byCourse(items).map(([n, l]) => `<div class="lbl course">${n}</div>${l.map((i, idx) => itemHTML(b, i, idx, admin)).join('')}`).join('')
+      : items.map((i, idx) => itemHTML(b, i, idx, admin)).join('');
     return `<section class="sec" id="b-${b.id}" style="scroll-margin-top:50px">
       <div class="bh"><h2>${esc(b.title)}</h2></div>
-      ${b.closed ? `<div class="decided"><small>Decidido</small><strong>${esc(b.decision || 'Cerrado')}</strong></div>` : ''}
+      ${b.closed ? decidedHTML(b) : ''}
       ${list}
       ${b.closed ? (admin ? `<button class="lnk" data-reopen="${b.id}">Reabrir este punto</button>` : '') : addHTML(b)}
-      ${admin && !b.closed ? closeHTML(b, items[0]) : ''}
+      ${admin && !b.closed ? (FOOD.includes(b.id) ? closeMenuHTML(b, items) : closeHTML(b, items[0])) : ''}
     </section>`;
   }).join('');
   if (openForm) { const f = document.getElementById('f-' + openForm); if (f) { f.classList.add('open'); f.previousElementSibling.hidden = true; } }
@@ -382,7 +413,8 @@ function itemHTML(b, i, idx, admin) {
       : `<div class="vote"><button class="vb yes ${i.mine === 1 ? 'on' : ''}" data-vote="${i.id}" data-val="1" aria-pressed="${i.mine === 1}">Sí</button><button class="vb no ${i.mine === -1 ? 'on' : ''}" data-vote="${i.id}" data-val="-1" aria-pressed="${i.mine === -1}">No</button></div>`;
   }
   const who = (i.who || []).map(w => `${esc(w.n || 'Sin nombre')} ${b.mode === 'top3' ? ORD[w.v] : (w.v > 0 ? 'sí' : 'no')}`).join(', ');
-  return `<article class="item ${idx === 0 && i.score > 0 ? 'lead' : ''}">
+  const inMenu = FOOD.includes(b.id) ? (b.closed ? i.chosen : i.score > 0) : (idx === 0 && i.score > 0);
+  return `<article class="item ${inMenu ? 'lead' : ''} ${b.closed && FOOD.includes(b.id) && !i.chosen ? 'out' : ''}">
     <div class="rk">${String(idx + 1).padStart(2, '0')}</div>
     <div class="ttl">${esc(i.title)}</div>
     <div class="pts">${i.score}<small>pts</small></div>
@@ -391,6 +423,7 @@ function itemHTML(b, i, idx, admin) {
       ${i.ingredients ? `<details class="ing"><summary>${b.id === 'otros' ? 'Qué comprar' : 'Ingredientes'}</summary><div>${esc(i.ingredients).replace(/\n/g, '<br>')}</div></details>` : ''}
       <div class="meta">Propone <b>${esc(i.author || 'alguien')}</b>${who ? ` · Votos: ${who}` : ''}</div>
       ${vote}
+      ${DISHES.includes(b.id) && !b.closed && !COURSE_ONE[i.course] ? `<div class="settype">¿Qué es? ${Object.entries(COURSE_ONE).map(([k, n]) => `<button class="lnk" data-course="${k}" data-item="${i.id}">${n}</button>`).join('')}</div>` : ''}
       ${admin ? `<button class="lnk red" data-delitem="${i.id}">Eliminar propuesta</button>` : ''}
     </div>
   </article>`;
@@ -398,13 +431,31 @@ function itemHTML(b, i, idx, admin) {
 
 function addHTML(b) {
   const food = FOOD.includes(b.id);
-  return `<button class="addbtn" data-open="${b.id}">+ Proponer ${food && b.id !== 'otros' ? 'menú' : 'algo'}</button>
+  const dish = DISHES.includes(b.id);
+  return `<button class="addbtn" data-open="${b.id}">+ Proponer ${dish ? 'plato' : 'algo'}</button>
     <form class="f" id="f-${b.id}" data-block="${b.id}">
-      <input type="text" name="title" maxlength="120" required placeholder="${b.id === 'otros' ? 'Desayunos para los dos días' : food ? 'Marisco y cordero al horno' : b.id === 'planes' ? 'Torneo de Catán' : 'Salimos el 31 a las 11:00'}">
+      <input type="text" name="title" maxlength="120" required placeholder="${b.id === 'otros' ? 'Desayunos para los dos días' : food ? 'Gambas al ajillo' : b.id === 'planes' ? 'Torneo de Catán' : 'Salimos el 31 a las 11:00'}">
+      ${dish ? `<div class="cseg" role="radiogroup" aria-label="Tipo de plato">${Object.entries(COURSE_ONE).map(([k, n]) => `<label><input type="radio" name="course" value="${k}" ${k === 'principal' ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>` : ''}
       <textarea name="detail" maxlength="600" placeholder="Detalles"></textarea>
       ${food ? `<textarea name="ingredients" maxlength="800" placeholder="${b.id === 'otros' ? 'Qué hay que comprar (uno por línea)' : 'Ingredientes (uno por línea)'}"></textarea>` : ''}
       <div class="row"><button type="button" class="btn out" data-cancel>Cancelar</button><button class="btn grow" type="submit">Publicar</button></div>
     </form>`;
+}
+
+function decidedHTML(b) {
+  if (!FOOD.includes(b.id)) return `<div class="decided"><small>Decidido</small><strong>${esc(b.decision || 'Cerrado')}</strong></div>`;
+  const chosen = sortedItems(b).filter(i => i.chosen);
+  const groups = DISHES.includes(b.id) ? byCourse(chosen) : [['', chosen]];
+  return `<div class="decided"><small>${DISHES.includes(b.id) ? 'Menú' : 'Decidido'}</small>${chosen.length
+    ? groups.map(([n, l]) => `${n ? `<em>${n}</em>` : ''}${l.map(i => `<strong>${esc(i.title)}</strong>`).join('')}`).join('')
+    : '<strong>Nada elegido</strong>'}</div>`;
+}
+
+function closeMenuHTML(b, items) {
+  if (!items.length) return '';
+  return `<form class="f open" data-closemenu="${b.id}" style="border-left:3px solid var(--red)">
+    <div class="picks">${items.map(i => `<label><input type="checkbox" value="${i.id}" ${i.score > 0 ? 'checked' : ''}><span>${esc(i.title)}${COURSE_ONE[i.course] && DISHES.includes(b.id) ? ` <small>${COURSE_ONE[i.course]}</small>` : ''}</span><b>${i.score}</b></label>`).join('')}</div>
+    <button class="btn" type="submit">Cerrar con ${DISHES.includes(b.id) ? 'este menú' : 'esto'}</button></form>`;
 }
 
 function closeHTML(b, top) {
@@ -421,8 +472,9 @@ function renderCompra() {
     const items = sortedItems(b);
     const split = t => (t || '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
     const chips = ings => `<div class="chips">${ings.map(n => `<button data-find="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
-    if (b.mode === 'ok') {
-      html = items.filter(i => i.ingredients && i.score >= 0).map(i => `<div class="lbl">${esc(i.title)}</div>${chips(split(i.ingredients))}`).join('');
+    if (FOOD.includes(b.id)) {
+      const pool = b.closed ? items.filter(i => i.chosen) : items.filter(i => i.score >= 0);
+      html = pool.filter(i => i.ingredients).map(i => `<div class="lbl">${esc(i.title)}</div>${chips(split(i.ingredients))}`).join('');
     } else {
       const pick = (b.closed && items.find(i => i.title === b.decision)) || items[0];
       if (pick && pick.ingredients) html = `<div class="lbl">${esc(pick.title)}</div>${chips(split(pick.ingredients))}`;
@@ -483,6 +535,15 @@ function renderSummary() {
   $('#sClosed').textContent = `${S.blocks.filter(b => b.closed).length}/${S.blocks.length}`;
   $('#summary').innerHTML = S.blocks.map(b => {
     const it = sortedItems(b), top = it[0];
+    if (FOOD.includes(b.id)) {
+      const m = menuItems(b), wait = b.closed ? [] : it.filter(i => i.score <= 0);
+      const label = b.closed ? 'menú cerrado' : m.length ? `${m.length} ${DISHES.includes(b.id) ? 'plato' : 'cosa'}${m.length > 1 ? 's' : ''} con más síes` : it.length ? 'en votación' : 'sin propuestas';
+      const body = !m.length ? '—' : DISHES.includes(b.id)
+        ? byCourse(m).map(([n, l]) => `<span class="cg">${n}:</span> ${l.map(i => esc(i.title)).join(' · ')}`).join('<br>')
+        : m.map(i => esc(i.title)).join(' · ');
+      return `<div class="srow"><small>${esc(b.title)} · ${label}</small>
+        <div class="w ${b.closed ? 'c' : ''}">${body}</div>${wait.length ? `<div class="r">Sin apoyo aún: ${wait.map(i => esc(i.title)).join(' · ')}</div>` : ''}</div>`;
+    }
     if (b.mode === 'ok' && !b.closed) {
       const yes = it.filter(i => i.score > 0), wait = it.filter(i => i.score === 0);
       const label = yes.length ? `${yes.length} aprobado${yes.length > 1 ? 's' : ''}` : it.length ? 'en votación' : 'sin propuestas';
@@ -605,6 +666,10 @@ document.addEventListener('click', async e => {
     busy = false;
   }
 
+  else if (d.course && d.item) {
+    const it = S.items.find(i => i.id === d.item); if (it) { it.course = d.course; renderPlan(); }
+    try { await rpc('nv_set_course', {p_item: d.item, p_course: d.course}); load(); } catch (err) { toast(err.message); load(); }
+  }
   else if (d.meal) { meal = LS.nvMeal = d.meal; renderCompra(); }
   else if (d.fs) { fStore = d.fs; renderResults(); }
   else if (d.sort) { sortBy = d.sort; renderResults(); }
@@ -666,8 +731,12 @@ document.addEventListener('submit', async e => {
   try {
     if (f.dataset.block) {
       if (!me()) return askName();
-      await rpc('nv_add_item', {p_block: f.dataset.block, p_title: f.elements.title.value, p_detail: f.elements.detail.value, p_author: me(), p_ingredients: f.elements.ingredients ? f.elements.ingredients.value : ''});
+      await rpc('nv_add_item', {p_block: f.dataset.block, p_title: f.elements.title.value, p_detail: f.elements.detail.value, p_author: me(), p_ingredients: f.elements.ingredients ? f.elements.ingredients.value : '', p_course: f.elements.course ? f.elements.course.value : null});
       openForm = null; toast('Propuesta publicada'); await load();
+    } else if (f.dataset.closemenu) {
+      const ids = [...f.querySelectorAll('input:checked')].map(x => x.value).join(',');
+      await rpc('nv_admin', {p_pin: LS.nvPin, p_action: 'close_menu', p_id: f.dataset.closemenu, p_text: ids});
+      toast('Cerrado'); await load();
     } else if (f.dataset.close) {
       await rpc('nv_admin', {p_pin: LS.nvPin, p_action: 'close', p_id: f.dataset.close, p_text: f.elements.decision.value});
       toast('Punto cerrado'); await load();
